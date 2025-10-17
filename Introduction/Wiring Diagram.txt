@@ -1,0 +1,14 @@
+| Component       | Arduino Pin     | Notes                                     |
+| --------------- | --------------- | ----------------------------------------- |
+| **Button**      | D2              | With 10kΩ pull-down to GND                |
+| **Red LED**     | D3              | Resistor to GND                           |
+| **Green LED**   | D4              | Resistor to GND                           |
+| **Blue LED**    | D5              | Resistor to GND                           |
+| **Buzzer**      | D8              | Active buzzer connected + to D8, – to GND |
+| **LCD RS**      | D12             | Control pin                               |
+| **LCD E**       | D11             | Enable pin                                |
+| **LCD D4–D7**   | D6, D7, D9, D10 | Data pins                                 |
+| **LCD VSS/VDD** | GND / 5V        | Power                                     |
+| **LCD RW**      | GND             | Write mode                                |
+| **LCD VO**      | GND             | Fixed contrast                            |
+| **LCD A/K**     | 5V / GND        | Backlight power                           |

@@ -1,0 +1,7 @@
+1. Wiring Confusion: Accidentally placing multiple components on the same row caused shorts or inactivity.
+
+2. LCD Contrast: No potentiometer meant using a fixed GND connection to stabilize brightness.
+
+3. Power Instability: On battery mode, small shakes caused resets — fixed with tight connections and capacitor suggestion.
+
+4. Code Timing: Adjusted LED delays and win probability to make the game feel natural (23% win chance).

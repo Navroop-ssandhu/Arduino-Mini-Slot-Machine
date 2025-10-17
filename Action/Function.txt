@@ -1,0 +1,9 @@
+How It Works:
+
+1. Press the button — this triggers a “spin.”
+2.LEDs blink quickly in a sequence (like spinning reels).
+3. The code then randomly selects one LED:
+   -Blue (Win): “VICTORY!” message and buzzer celebration.
+   -Green (Still in game): No match, credit decreases.
+   -Red (Lose): "DEFEATED" message and sad buzzer tone.
+4. When credits reach 0, the game prompts “Press to reset.”

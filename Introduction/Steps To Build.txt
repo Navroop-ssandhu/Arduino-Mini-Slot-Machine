@@ -1,0 +1,20 @@
+Steps to Build:
+1. Set up LEDs
+-Insert Red, Green, Blue LEDs on the breadboard.
+-Connect their short legs (–) to GND rail.
+-Connect long legs (+) via 220Ω resistors to D3, D4, D5.
+
+2. Add the button
+-Place button across the middle gap.
+-One leg → D2, other leg → GND (through 10kΩ resistor).
+
+3. Add buzzer
+-Positive leg → D8
+-Negative leg → GND
+
+4. Connect LCD
+-Follow the pin table above (RS, E, D4–D7).
+-Make sure RW and VO are grounded.
+
+5. Upload code
+-Paste the final Arduino code and upload via the IDE.

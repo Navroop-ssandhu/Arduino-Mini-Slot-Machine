@@ -1,0 +1,176 @@
+#include <LiquidCrystal.h>
+
+/*
+  Arduino Mini Slot Machine
+  --------------------------------
+  Pins (your build)
+    Button      D2  (external 10k pull-down to GND, other side to +5V)
+    Red LED     D3  (anode to pin, cathode -> 220Ω -> GND)
+    Green LED   D4  (anode to pin, cathode -> 220Ω -> GND)
+    Blue LED    D5  (anode to pin, cathode -> 220Ω -> GND)
+    Buzzer      D8  (+ to D8, – to GND)
+
+    LCD 16x2 (HD44780, 4-bit mode)
+      RS  -> D12
+      E   -> D11
+      D4  -> D6
+      D5  -> D7
+      D6  -> D9
+      D7  -> D10
+      VSS -> GND, VDD -> 5V, RW -> GND, VO -> GND (or ~1k to GND)
+      A (LED+) -> 5V through 220Ω,  K (LED−) -> GND
+*/
+
+///////////////////// Config /////////////////////
+const int WIN_BIAS_PERCENT = 23;  // ≈23% chance to force a win
+const int SPIN_STEPS       = 15;  // number of LED steps in the spin
+const int STEP_DELAY_MS    = 90;  // delay between steps
+const int DEBOUNCE_MS      = 20;  // button debounce
+/////////////////////////////////////////////////
+
+// IO pins
+const int BTN   = 2;
+const int LED_R = 3;
+const int LED_G = 4;
+const int LED_B = 5;
+const int BUZZ  = 8;
+
+// LCD: RS=12, E=11, D4=6, D5=7, D6=9, D7=10
+LiquidCrystal lcd(12, 11, 6, 7, 9, 10);
+
+int credits = 3;
+
+// ---------- helpers ----------
+void allLEDs(bool on){
+  digitalWrite(LED_R, on ? HIGH : LOW);
+  digitalWrite(LED_G, on ? HIGH : LOW);
+  digitalWrite(LED_B, on ? HIGH : LOW);
+}
+
+bool btnPressed(){
+  if (digitalRead(BTN) == HIGH){
+    delay(DEBOUNCE_MS);
+    while (digitalRead(BTN) == HIGH) {}  // wait release
+    return true;
+  }
+  return false;
+}
+
+void showStart(){
+  lcd.clear();
+  lcd.setCursor(0,0); lcd.print("START");
+  lcd.setCursor(0,1); lcd.print("Credits: "); lcd.print(credits);
+}
+
+void victoryShow(){
+  // celebration loop until press
+  while (digitalRead(BTN) == LOW){
+    digitalWrite(LED_R, HIGH); tone(BUZZ, 1200, 120); delay(130);
+    digitalWrite(LED_R, LOW);  digitalWrite(LED_G, HIGH); tone(BUZZ, 1500, 120); delay(130);
+    digitalWrite(LED_G, LOW);  digitalWrite(LED_B, HIGH); tone(BUZZ, 1800, 120); delay(130);
+    digitalWrite(LED_B, LOW);
+  }
+  while (digitalRead(BTN) == HIGH) {}
+}
+
+void defeatShow(){
+  // Only red should show during defeat
+  digitalWrite(LED_G, LOW);
+  digitalWrite(LED_B, LOW);
+  while (digitalRead(BTN) == LOW){
+    digitalWrite(LED_R, HIGH); tone(BUZZ, 400, 150); delay(180);
+    digitalWrite(LED_R, LOW);  noTone(BUZZ);        delay(180);
+    digitalWrite(LED_G, LOW);  // keep forced off
+    digitalWrite(LED_B, LOW);  // keep forced off
+  }
+  while (digitalRead(BTN) == HIGH) {}
+}
+
+// ---------- Arduino ----------
+void setup(){
+  pinMode(BTN, INPUT);  // using external 10k pull-down
+  pinMode(LED_R, OUTPUT);
+  pinMode(LED_G, OUTPUT);
+  pinMode(LED_B, OUTPUT);
+  pinMode(BUZZ,  OUTPUT);
+
+  delay(150);           // let power settle (helps on battery)
+  lcd.begin(16, 2);
+
+  randomSeed(analogRead(A0));
+  credits = 3;
+  allLEDs(true);
+  showStart();
+}
+
+void loop(){
+  if (!btnPressed()) return;
+
+  // Spin animation (LED chase + LCD rolling numbers)
+  int a=0,b=0,c=0;
+  for (int i=0; i<SPIN_STEPS; i++){
+    a = random(0,10);
+    b = random(0,10);
+    c = random(0,10);
+
+    lcd.clear();
+    lcd.setCursor(0,0); lcd.print("Spin Result:");
+    lcd.setCursor(4,1); lcd.print(a); lcd.print(' '); lcd.print(b); lcd.print(' '); lcd.print(c);
+
+    int idx = i % 3;
+    digitalWrite(LED_R, idx==0 ? HIGH : LOW);
+    digitalWrite(LED_G, idx==1 ? HIGH : LOW);
+    digitalWrite(LED_B, idx==2 ? HIGH : LOW);
+
+    delay(STEP_DELAY_MS);
+  }
+
+  // Final result
+  a = random(0,10); b = random(0,10); c = random(0,10);
+
+  // Bias to win ~23% of the time
+  if (random(100) < WIN_BIAS_PERCENT) { b = a; c = a; }
+
+  lcd.clear();
+  lcd.setCursor(0,0); lcd.print("Spin Result:");
+  lcd.setCursor(4,1); lcd.print(a); lcd.print(' '); lcd.print(b); lcd.print(' '); lcd.print(c);
+
+  bool win = (a==b && b==c);
+
+  if (win){
+    credits = 3;
+    lcd.clear();
+    lcd.setCursor(3,0); lcd.print("VICTORY!");
+    lcd.setCursor(0,1); lcd.print("Credits reset: 3");
+    victoryShow();
+    allLEDs(true);
+    showStart();
+  } else {
+    credits--;
+    if (credits == 2){
+      digitalWrite(LED_B, LOW);
+      digitalWrite(LED_R, HIGH);
+      digitalWrite(LED_G, HIGH);
+      tone(BUZZ, 700, 200);
+      lcd.clear(); lcd.setCursor(0,0); lcd.print("No match");
+      lcd.setCursor(0,1); lcd.print("Credits: 2");
+    } else if (credits == 1){
+      digitalWrite(LED_B, LOW);
+      digitalWrite(LED_G, LOW);
+      digitalWrite(LED_R, HIGH);
+      tone(BUZZ, 650, 200);
+      lcd.clear(); lcd.setCursor(0,0); lcd.print("No match");
+      lcd.setCursor(0,1); lcd.print("Credits: 1");
+    } else { // credits == 0
+      lcd.clear();
+      lcd.setCursor(3,0); lcd.print("DEFEATED");
+      lcd.setCursor(0,1); lcd.print("Press to reset");
+      digitalWrite(LED_G, LOW);   // ensure off
+      digitalWrite(LED_B, LOW);   // ensure off
+      defeatShow();
+      credits = 3;
+      allLEDs(true);
+      showStart();
+    }
+  }
+}

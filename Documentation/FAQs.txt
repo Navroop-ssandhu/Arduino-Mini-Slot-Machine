@@ -1,0 +1,16 @@
+❓FAQs
+
+Q1: Why are only blocks showing on my LCD?
+A: You likely missed grounding VO or RW. VO controls contrast — tie it to GND.
+
+Q2: Why do my LEDs not blink?
+A: The positive leg must be connected through a resistor to a digital pin, not directly to 5V.
+
+Q3: Can I change win chance?
+A: Yes! Change this line in the code:
+
+const int WIN_BIAS_PERCENT = 23;
+
+
+Q4: Can I power it from a battery?
+A: Yes — use a 9V or 6×AA pack via the barrel jack, not directly to 5V.

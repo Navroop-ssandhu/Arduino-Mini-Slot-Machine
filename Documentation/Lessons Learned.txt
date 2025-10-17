@@ -1,0 +1,6 @@
+🧾 Lessons Learned
+
+1. Always use separate power rails for GND and 5V.
+2. Proper pin management prevents component interference.
+3. Even without extra hardware (like potentiometer or capacitors), careful coding and wire layout can stabilize everything.
+4. Debugging each part (LEDs → button → buzzer → LCD) step-by-step saves tons of time.

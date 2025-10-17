@@ -1,0 +1,7 @@
+| Problem                    | Cause                       | Solution                                                                       |
+| -------------------------- | --------------------------- | ------------------------------------------------------------------------------ |
+| LEDs don’t light           | Wrong row or missing GND    | Ensure LEDs’ long leg connects to resistor → Arduino pin; short leg → GND rail |
+| LCD shows blocks only      | Contrast or wiring issue    | Ensure VO → GND and RW → GND; RS/E/D4–D7 are correct                           |
+| LCD flickers / random text | Loose power or wrong VO pin | Reinsert VO, check GND, and power rails                                        |
+| Buzzer screeches randomly  | LCD using buzzer pin        | Move buzzer to D8 only                                                         |
+| Game resets randomly       | Low battery voltage         | Use fresh 9V or AA pack (not USB power only)                                   |

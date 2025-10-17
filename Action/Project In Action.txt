@@ -1,0 +1,44 @@
+Project in Action
+🟢 1. Start Screen:-
+
+All LEDs glow, LCD shows:
+START
+Credits: 3
+
+This indicates the machine is ready to begin.
+
+
+🟡 2. First Try
+
+LCD displays:
+No match
+Credits: 2
+
+One credit is deducted, red and green LEDs show you’re still in play.
+
+
+🔴 3. Last Chance
+
+After two failed tries, the LCD says:
+No match
+Credits: 1
+
+Only red LED glows — your final spin!
+
+
+💀 4. Defeat
+
+LCD message:
+DEFEATED
+Press to reset
+
+Only red LED blinks, buzzer plays a low tone — game over.
+
+
+🟦 5. Victory!
+
+LCD message:
+VICTORY!
+Credits reset: 3
+
+All LEDs glow brightly, buzzer plays a happy tone, and the game resets.
